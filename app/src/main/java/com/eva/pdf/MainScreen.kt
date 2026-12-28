@@ -187,10 +187,17 @@ private fun FileList(app: MainActivity, query: String) {
     fun hold(file: File) { selecting = true; selected = selected + file }
 
     val showFolders = app.tab == 0 && folder == null && query.isEmpty() && folders.isNotEmpty()
-    if (shown.isEmpty() && !showFolders) {
+    if (shown.isEmpty() && !showFolders && app.scanning) {
+        Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
+            CircularProgressIndicator()
+            Spacer(Modifier.height(16.dp))
+            Text("Searching for files…")
+        }
+    } else if (shown.isEmpty() && !showFolders) {
         Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
             Icon(Icons.Filled.Folder, null, Modifier.size(96.dp), tint = Color(0xFFFFC107))
             Text("No files yet", fontSize = 20.sp)
+            if (app.tab == 0) TextButton(app::refresh) { Text("Search again") }
         }
     } else if (grid && app.tab == 1) {
         LazyVerticalGrid(GridCells.Fixed(3), contentPadding = PaddingValues(12.dp)) {

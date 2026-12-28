@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
     var files by mutableStateOf(listOf<File>())
     var version by mutableIntStateOf(0)
     var granted by mutableStateOf(false)
+    var scanning by mutableStateOf(false)
     var busy by mutableStateOf(false)
     var dialog by mutableStateOf<Dialog?>(null)
 
@@ -110,9 +111,17 @@ class MainActivity : ComponentActivity() {
     fun refresh() {
         granted = hasAccess()
         if (!granted) return
+        if (scanning) return
+        scanning = true
         lifecycleScope.launch {
-            files = withContext(Dispatchers.IO) { store.scan() }
-            version++
+            try {
+                files = withContext(Dispatchers.IO) { store.scan() }
+                version++
+            } catch (e: Exception) {
+                toast("File search failed: ${e.message}")
+            } finally {
+                scanning = false
+            }
         }
     }
 

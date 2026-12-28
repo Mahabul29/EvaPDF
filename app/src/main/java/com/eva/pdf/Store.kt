@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Environment
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import org.json.JSONObject
 import java.io.File
@@ -15,10 +16,31 @@ class Store(private val context: Context) {
     val home: File get() = File(root, "Documents/EvaPdf").apply { mkdirs() }
     private val trash: File get() = File(root, ".EvaPdfTrash").apply { mkdirs() }
 
-    fun scan(): List<File> = root.walkTopDown()
-        .onEnter { !it.name.startsWith(".") && it != File(root, "Android") }
-        .filter { it.isFile && it.extension.lowercase() in setOf("pdf", "docx") }
-        .toList()
+    private val documentTypes = setOf("pdf", "docx")
+
+    /** Walks shared storage and also asks MediaStore, which covers SD cards. */
+    fun scan(): List<File> {
+        val private = setOf(File(root, "Android/data"), File(root, "Android/obb"))
+        val walked = root.walkTopDown()
+            .onEnter { !it.name.startsWith(".") && it !in private }
+            .filter { it.isFile && it.extension.lowercase() in documentTypes }
+            .toList()
+        return (walked + indexed()).distinctBy { it.absolutePath }
+    }
+
+    private fun indexed(): List<File> = runCatching {
+        val found = mutableListOf<File>()
+        context.contentResolver.query(
+            MediaStore.Files.getContentUri("external"), arrayOf(MediaStore.MediaColumns.DATA),
+            "_data LIKE '%.pdf' OR _data LIKE '%.docx'", null, null
+        )?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val file = File(cursor.getString(0) ?: continue)
+                if ("/." !in file.path && file.isFile) found.add(file)
+            }
+        }
+        found
+    }.getOrDefault(emptyList())
 
     fun folders(): List<File> = home.listFiles { f -> f.isDirectory }?.sortedBy { it.name } ?: emptyList()
 
