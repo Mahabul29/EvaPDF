@@ -1,0 +1,4 @@
+<paths>
+    <external-path name="ext" path="." />
+    <cache-path name="cache" path="." />
+</paths>
