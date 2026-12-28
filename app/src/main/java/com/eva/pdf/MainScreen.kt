@@ -226,7 +226,7 @@ private fun FileList(app: MainActivity, query: String) {
                     Thumbnail(file, Modifier.size(56.dp, 66.dp))
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(file.name, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                        Text(file.name, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val date = SimpleDateFormat("MM/dd/yyyy", Locale.US).format(Date(file.lastModified()))
                         val size = Formatter.formatShortFileSize(LocalContext.current, file.length())
                         Text("$date · $size", color = Muted, fontSize = 13.sp)
